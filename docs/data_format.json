@@ -1,0 +1,15 @@
+{
+  "location": "Bengaluru",
+  "timestamp": "2026-11-23T10:00:00",
+  "air_quality": {
+    "aqi": 150,
+    "aqi_scale": "EPA",
+    "pm25": 85,
+    "pm10": 120
+  },
+  "weather": {
+    "temperature": 28,
+    "humidity": 65,
+    "wind_speed": 5
+  }
+}
