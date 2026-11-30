@@ -1,10 +1,9 @@
-
 import requests
 import json
+from datetime import datetime, timezone
 
 
-# FUNCTION 1: Find the location of a city
-
+# 1. Get location using city name
 def get_location(city):
 
     url = "https://geocoding-api.open-meteo.com/v1/search"
@@ -34,8 +33,7 @@ def get_location(city):
     }
 
 
-# FUNCTION 2: Get live air quality data
-
+# 2. Fetch air quality data
 def get_air_quality(latitude, longitude):
 
     url = "https://air-quality-api.open-meteo.com/v1/air-quality"
@@ -57,8 +55,7 @@ def get_air_quality(latitude, longitude):
     return data.get("current", {})
 
 
-# FUNCTION 3: Get current weather data
-
+# 3. Fetch weather data
 def get_weather(latitude, longitude):
 
     url = "https://api.open-meteo.com/v1/forecast"
@@ -80,8 +77,7 @@ def get_weather(latitude, longitude):
     return data.get("current", {})
 
 
-# FUNCTION 4: Convert weather code into condition
-
+# 4. Convert weather code into condition
 def get_weather_condition(code):
 
     conditions = {
@@ -109,8 +105,16 @@ def get_weather_condition(code):
     return conditions.get(code, "Unknown")
 
 
-# FUNCTION 5: Collect and organize all data
+# 5. Save every reading in historical dataset
+def save_historical_data(data):
 
+    filename = "historical_data.jsonl"
+
+    with open(filename, "a", encoding="utf-8") as file:
+        file.write(json.dumps(data) + "\n")
+
+
+# 6. Collect complete air quality and weather data
 def collect_data(city):
 
     location = get_location(city)
@@ -127,16 +131,19 @@ def collect_data(city):
     )
 
     final_data = {
+        "collected_at": datetime.now(timezone.utc).isoformat(),
         "location": location,
         "air_quality": air_quality,
         "weather": weather
     }
 
+    # Save reading without deleting previous records
+    save_historical_data(final_data)
+
     return final_data
 
 
-# MAIN PROGRAM
-
+# 7. Run program directly
 if __name__ == "__main__":
 
     city = input("Enter your city name: ")
@@ -145,18 +152,12 @@ if __name__ == "__main__":
 
         final_data = collect_data(city)
 
-        print("\nCOMPLETE AIR QUALITY AND WEATHER REPORT")
-        print("----------------------------------------")
+        print("\nAIR QUALITY AND WEATHER REPORT")
+        print("--------------------------------")
 
         print(json.dumps(final_data, indent=4))
 
-        # Save data into JSON file
-
-        with open("collected_data.json", "w") as file:
-
-            json.dump(final_data, file, indent=4)
-
-        print("\nData successfully saved to collected_data.json")
+        print("\nHistorical data saved successfully!")
 
     except requests.exceptions.RequestException as error:
 
